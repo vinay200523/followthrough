@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FollowThrough — Review a follow-up</title>
+<style>
+:root{--ink:#22263c;--sub:#52596f;--bg:#f4f4fa;--card:#fff;--border:#d7d9e8;--primary:#4338a0;--soft:#ece9ff;--warm:#fff2d4}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+main{max-width:52rem;margin:clamp(1rem,5vw,3rem) auto;padding:0 1rem}
+h1{font-size:clamp(2.4rem,7vw,4.2rem);letter-spacing:-.065em;margin:.35rem 0;line-height:1.1}h2{margin:0 0 .75rem;font-size:1.25rem}
+p{margin:.5rem 0 1rem}.quiet{color:var(--sub)}.eyebrow{color:var(--primary);font-size:.9rem;font-weight:750;letter-spacing:.11em;text-transform:uppercase}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:1rem;padding:1.1rem;margin:1rem 0;box-shadow:0 12px 30px #1d214009}
+label{display:block;font-weight:600;margin:.55rem 0 .25rem}
+input,button,textarea,select{font:inherit;border:1px solid var(--border);background:white;color:var(--ink);border-radius:.6rem;padding:.55rem .73rem}
+input,textarea{width:100%}textarea{min-height:5.25rem;resize:vertical}button{cursor:pointer;font-weight:620}
+button:hover{background:var(--soft)}.primary{background:var(--primary);color:white;border-color:var(--primary)}.primary:hover{background:#342b86}
+.row{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:.9rem 0 0}
+.pill{display:inline-block;padding:.3rem .65rem;border-radius:2rem;background:var(--soft);color:#312578;font-weight:700}
+.pill.review{background:var(--warm);color:#653d00}.pill.closed{background:#dff4e8;color:#145c3d}
+#evidence{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f3fa;padding:.75rem;border-radius:.55rem}#error{color:#a32432}
+:focus-visible{outline:3px solid #675adb;outline-offset:2px}li{margin:.4rem 0;overflow-wrap:anywhere}.small{font-size:.9rem}.board-list{list-style:none;padding:0;margin:1rem 0 .4rem;display:grid;gap:.45rem}
+.board-list button{display:flex;flex-wrap:wrap;text-align:left;width:100%;justify-content:space-between;gap:.3rem;overflow-wrap:anywhere}
+.board-list button[aria-pressed=true]{border-color:var(--primary);background:var(--soft)}
+.statusline{font-size:.86rem;color:var(--sub)}#persist{width:auto}label.optin{display:inline-flex;align-items:center;gap:.5rem}
+select{border:1px solid var(--border);background:#fff;color:var(--ink);padding:.45rem .7rem;border-radius:.55rem}
+/* Dashboard and deliberately shallow, CSS-only 3D. */
+:root{--ink:#18223b;--sub:#525e75;--bg:#f4f6fb;--border:#dce3ef;--primary:#3425a1;--soft:#eae7ff}
+body{background:#f4f6fb}
+main{max-width:75rem;margin:clamp(.8rem,3vw,2.5rem) auto;padding:0 clamp(1rem,3vw,2rem)}
+.hero{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(12rem,.67fr);align-items:center;gap:2rem;padding:clamp(1.4rem,4vw,3.4rem);background:radial-gradient(ellipse at 83% 4%,#35267c 0%,transparent 51%),#161a3e;color:#fcfbff;border-radius:1.55rem;box-shadow:0 19px 42px #20234530}
+.hero .eyebrow{color:#d9d0ff}.hero .quiet{color:#dedcf1;max-width:34rem}
+.hero h1{max-width:18ch}.hero h1 span{color:#cfc4ff}
+.hero button{background:#e9e3ff;color:#221568;border-color:#f7f3ff;box-shadow:0 4px 0 #8577cd}.hero button:hover{background:#fff}
+button:active{transform:translateY(2px);box-shadow:inset 0 2px 4px #24205e28}
+.primary{box-shadow:0 3px 0 #241974}.primary:active{box-shadow:none}
+.orbit{display:grid;place-items:center;min-height:12rem;perspective:850px}
+.stack{display:grid;gap:.55rem;width:min(100%,16rem);transform:rotateX(14deg) rotateY(-13deg) rotateZ(-5deg);transform-style:preserve-3d}
+.stack span{padding:.65rem 1rem;border:1px solid #ffffff47;border-radius:.7rem;background:#f6f1ff;color:#25244c;box-shadow:0 7px 0 #7064a0,0 12px 19px #10112b80;font-weight:730;transform:translateZ(18px)}
+.stack span:nth-child(2){background:#e5ddff;transform:translateZ(30px) translateX(10px)}
+.stack span:nth-child(3){background:#d9f8eb;transform:translateZ(42px) translateX(20px)}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1.15rem 0}
+.metric{position:relative;border:1px solid var(--border);border-radius:.92rem;background:#fff;padding:1rem;box-shadow:0 4px 0 #e3e7f0,0 11px 18px #2c365510;min-width:0}
+.metric small{display:block;font-size:.86rem;color:var(--sub);font-weight:600}
+.metric strong{display:block;font-size:2rem;letter-spacing:-.05em;line-height:1.2}
+.metric:nth-child(1){border-top:3px solid #7665dd}.metric:nth-child(2){border-top:3px solid #ad6a20}.metric:nth-child(3){border-top:3px solid #168361}
+.workspace{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.35fr);gap:1rem;align-items:start}
+.workspace>.panel{margin:0}.workspace #commit-panel{grid-column:1;grid-row:1}.workspace #board-panel{grid-column:1;grid-row:2}.workspace #tracked,.workspace #review-empty{grid-column:2;grid-row:1/span 2}
+.workspace #tracked{min-height:14rem}.workspace #review-empty{border-style:dashed;background:#fcfcff}
+.panel h2{letter-spacing:-.02em}.mutedLabel{color:#6252a0}.small{margin:.6rem 0}
+#commit .fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(8.5rem,.55fr);gap:.6rem}
+#commit .fields label{margin-top:0}
+@media(max-width:720px){.hero{grid-template-columns:1fr;gap:.5rem}.orbit{display:none}.workspace{grid-template-columns:1fr}.workspace #commit-panel,.workspace #board-panel,.workspace #tracked,.workspace #review-empty{grid-column:1;grid-row:auto}.metrics{gap:.55rem}.metric{padding:.75rem .55rem}.metric small{line-height:1.2}}
+@media(max-width:390px){#commit .fields{grid-template-columns:1fr}.metric strong{font-size:1.65rem}}
+@media(prefers-reduced-motion:reduce){button:active{transform:none}}
+</style></head>
+<body><main>
+<header class="hero"><div>
+<div class="eyebrow">Personal follow-up workspace</div>
+<h1>Follow<span>Through</span></h1>
+<p class="quiet">A promise isn't proof. Keep each follow-up open until you've verified the outcome.</p>
+<button id="example" type="button">Load invoice example</button>
+</div><div class="orbit" aria-hidden="true"><div class="stack"><span>01 &nbsp; Update arrives</span><span>02 &nbsp; Check the evidence</span><span>03 &nbsp; You decide</span></div></div></header>
+<div class="metrics" aria-label="Follow-up totals" aria-live="polite">
+<div class="metric"><strong id="open-count">0</strong><small>Open</small></div>
+<div class="metric"><strong id="due-count">0</strong><small>Due or overdue</small></div>
+<div class="metric"><strong id="review-count">0</strong><small>Needs verification</small></div>
+</div>
+<div class="workspace">
+<section class="panel" id="commit-panel"><h2>1. Add a follow-up</h2>
+<form id="commit"><div class="fields">
+<div><label for="title">What will you follow up on?</label><input id="title" required maxlength="160" placeholder="Check whether the invoice was paid"></div>
+<div><label for="due">Follow-up date</label><input id="due" type="date" required></div></div>
+<div class="row"><button class="primary" type="submit">Add follow-up</button></div></form></section>
+<section class="panel" id="board-panel" aria-labelledby="board-heading">
+<h2 id="board-heading">2. Follow-up board</h2>
+
+<div class="row"><label for="filter">Show</label><select id="filter"><option value="all">All</option><option value="due">Due or overdue</option><option value="waiting">Waiting</option><option value="review">Needs verification</option><option value="closed">Closed</option></select></div>
+<ul class="board-list" id="board"></ul>
+<p id="empty" class="quiet">No matching follow-ups.</p>
+<div class="row"><label class="optin" for="persist"><input type="checkbox" id="persist"> Remember titles, dates and closed status on this device</label></div>
+<p class="quiet small">Off by default. Message text and review evidence are never saved. Turning this off removes the saved board from this browser.</p>
+</section>
+<section class="panel" id="tracked" hidden><h2>3. Review a new message</h2>
+<p><span class="pill" id="badge"></span> <strong id="task"></strong> <span class="quiet" id="date"></span></p>
+<form id="review"><label for="update">Update from the same conversation</label><textarea id="update" maxlength="1500" required></textarea>
+<div class="row"><button type="submit" class="primary">Check update</button></div></form>
+<p id="feedback" aria-live="polite"></p><blockquote id="evidence" hidden></blockquote>
+<div class="row" id="decision" hidden><button id="confirm" class="primary" type="button">I verified it. Close follow-up</button><button id="keep" type="button">Keep follow-up open</button></div>
+<details id="history" hidden><summary>Update history</summary><ul id="entries"></ul></details></section>
+<section class="panel" id="review-empty"><p class="eyebrow mutedLabel">Review workspace</p><h2>Start with a follow-up</h2><p class="quiet">Add a follow-up or load the invoice example. Select an item on the board to review a sample update and decide whether to close it.</p></section>
+</div><p id="error" aria-live="polite"></p>
+<p class="quiet small">Demo only: a simple rule checks sample text, not your inbox or bank. This app does not connect to your inbox, send notifications or change Google Calendar. Sample message text clears on reload.</p>
+</main><script src="core.js"></script><script>
+"use strict";
+const f=window.FollowThrough, el=id=>document.getElementById(id), storageKey="followthrough-demo-board-v2";
+let items=[], selected=null, note="";
+try{
+  const saved=localStorage.getItem(storageKey);
+  if(saved){items=f.restore(JSON.parse(saved));el("persist").checked=true;selected=items[0]??null;}
+}catch{}
+const yyyy=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");};
+function datePlus(n){const d=new Date();d.setDate(d.getDate()+n);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");}
+function sync(){
+  try{if(el("persist").checked)localStorage.setItem(storageKey,JSON.stringify(f.snapshot(items)));else localStorage.removeItem(storageKey);}
+  catch{el("error").textContent="This browser could not update device storage. This session still works.";}
+}
+function setSelected(item){selected=item;el("update").value="";note="";}
+function updateItem(item){const i=items.indexOf(selected);if(i<0)throw new Error("Select a follow-up first.");items[i]=item;selected=item;sync();}
+function add(item){if(items.length>=100)throw new Error("This demo supports up to 100 follow-ups.");items.push(item);setSelected(item);el("filter").value="all";sync();}
+function render(){
+ const today=yyyy();
+ const labels={waiting:"Waiting",review:"Needs verification",closed:"Closed"};
+ const cues={overdue:"Overdue",today:"Due today",upcoming:"Upcoming",closed:""};
+ el("open-count").textContent=items.filter(x=>x.status!=="closed").length;
+ el("due-count").textContent=f.select(items,"due",today).length;
+ el("review-count").textContent=items.filter(x=>x.status==="review").length;
+ el("review-empty").hidden=!!selected;
+ const list=f.select(items,el("filter").value,today);
+ el("empty").hidden=!!list.length;el("board").replaceChildren(...list.map(item=>{
+  const li=document.createElement("li"),button=document.createElement("button"),text=document.createElement("strong"),status=document.createElement("span");
+  button.type="button";button.setAttribute("aria-pressed",String(item===selected));text.textContent=item.title;
+  status.className="statusline";status.textContent=[labels[item.status],cues[f.dueState(item,today)],item.due].filter(Boolean).join(" · ");
+  button.append(text,status);button.onclick=()=>{setSelected(item);render();};li.append(button);return li;
+ }));
+ el("tracked").hidden=!selected;if(!selected)return;
+ const item=selected,b=el("badge");b.textContent=labels[item.status];b.className="pill "+item.status;
+ el("task").textContent=item.title;el("date").textContent="· "+item.due;
+ el("review").hidden=item.status==="closed";el("decision").hidden=item.status!=="review";el("feedback").textContent=note;
+ const history=item.updates,last=history.at(-1);
+ el("evidence").hidden=!last;el("evidence").textContent=last?last.text:"";
+ el("history").hidden=!history.length;el("entries").replaceChildren(...history.map(x=>{const li=document.createElement("li");li.textContent=(x.signal==="claimed"?"Completion claimed: ":"Not confirmed: ")+x.text;return li;}));
+}
+function run(fn){try{el("error").textContent="";fn();render();}catch(err){el("error").textContent=err.message;}}
+el("example").onclick=()=>run(()=>{const name="Follow up on the sample invoice";const item=items.find(x=>x.title===name && x.status!=="closed");if(item)setSelected(item);else add(f.create(name,datePlus(2)));el("update").value="Payment sent for the sample invoice.";note="Sample loaded. Check the update and decide whether to keep the follow-up open.";});
+el("commit").onsubmit=e=>{e.preventDefault();run(()=>{add(f.create(el("title").value,el("due").value));el("title").value="";note="Follow-up added to the board.";});};
+el("review").onsubmit=e=>{e.preventDefault();run(()=>{updateItem(f.inspect(selected,el("update").value));note=selected.status==="review"?"The message claims completion; it does not prove it. Did you verify the outcome?":"This update does not confirm completion. Your follow-up stays open.";});};
+el("confirm").onclick=()=>run(()=>{updateItem(f.decide(selected,"confirm"));note="You confirmed the outcome. The follow-up is closed.";});
+el("keep").onclick=()=>run(()=>{updateItem(f.decide(selected,"keep"));note="Kept open. You can review another update later.";});
+el("filter").onchange=render;
+el("persist").onchange=sync;
+render();
+</script></body></html>
